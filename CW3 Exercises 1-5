@@ -1,0 +1,427 @@
+<?php
+// Exercise 1: Debugging Challenge.
+
+$visitor_name = trim($_POST['visitor_name'] ?? '');
+$password = trim($_POST['password'] ?? '');
+$options = $_POST['options'] ?? [];
+
+if (!is_array($options)) {
+    $options = [$options];
+}
+
+
+// Exercise 2: Create the Form.
+
+$submitted = $_SERVER['REQUEST_METHOD'] === 'POST';
+$databaseFile = __DIR__ . '/suckers.html';
+$errors = [];
+$saved = false;
+$databaseContents = '';
+
+$name = trim($_POST['name'] ?? '');
+$section = trim($_POST['section'] ?? '');
+$cardnumber = trim($_POST['cardnumber'] ?? '');
+$cardtype = trim($_POST['cardtype'] ?? '');
+$features = ['Chat', 'Email', 'File transfer', 'Directory', 'Shell', 'Remote control'];
+$sections = ['MA', 'MB', 'MC', 'MD', 'ME', 'MF', 'MG', 'MH'];
+
+function clean($value) {
+    return htmlspecialchars(trim((string)$value), ENT_QUOTES, 'UTF-8');
+}
+
+
+// Exercise 3: Display Input Data in PHP.
+
+function showSubmittedData($visitor_name, $options, $name, $section, $cardnumber, $cardtype) {
+    echo '<section class="card result">';
+    echo '<span class="tag">Exercise 3</span>';
+    echo '<h2>Form Input Values</h2>';
+    echo '<div class="two-column">';
+    echo '<div>';
+    echo '<h3>Debug Form</h3>';
+    echo '<p><strong>Your Name:</strong> ' . clean($visitor_name) . '</p>';
+    echo '<p><strong>Options:</strong> ' . clean(implode(', ', $options)) . '</p>';
+    echo '</div>';
+    echo '<div>';
+    echo '<h3>Buy-a-Grade Form</h3>';
+    echo '<p><strong>Your Name:</strong> ' . clean($name) . '</p>';
+    echo '<p><strong>Section:</strong> ' . clean($section) . '</p>';
+    echo '<p><strong>Card Number:</strong> ' . clean($cardnumber) . '</p>';
+    echo '<p><strong>Card Type:</strong> ' . clean($cardtype) . '</p>';
+    echo '</div>';
+    echo '</div>';
+    echo '<h2>Raw Form Data</h2>';
+    echo '<pre>';
+    print_r($_POST);
+    echo '</pre>';
+    echo '</section>';
+}
+
+
+// Exercise 4: Save Form Data.
+
+function saveFormData($databaseFile, $name, $section, $cardnumber, $cardtype) {
+    $line = $name . ';' . $section . ';' . $cardnumber . ';' . $cardtype . PHP_EOL;
+    file_put_contents($databaseFile, $line, FILE_APPEND);
+    return file_exists($databaseFile) ? file_get_contents($databaseFile) : '';
+}
+
+
+// Exercise 5: Basic Validation.
+
+if ($submitted) {
+    $required = ['name', 'section', 'cardnumber', 'cardtype'];
+
+    foreach ($required as $field) {
+        if (!isset($_POST[$field]) || trim($_POST[$field]) === '') {
+            $errors[] = 'You did not fill out the Buy-a-Grade form completely.';
+            break;
+        }
+    }
+
+    if (empty($errors)) {
+        $databaseContents = saveFormData($databaseFile, $name, $section, $cardnumber, $cardtype);
+        $saved = true;
+    }
+} else {
+    $databaseContents = file_exists($databaseFile) ? file_get_contents($databaseFile) : '';
+}
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CW3 Sequential Exercises</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #172033;
+            background: linear-gradient(135deg, #e8f0ff, #f7fbff, #dff7ec);
+            overflow-x: hidden;
+        }
+
+        .bubble {
+            position: fixed;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: rgba(92, 145, 255, 0.18);
+            animation: float 8s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        .bubble.one {
+            top: 8%;
+            left: -60px;
+        }
+
+        .bubble.two {
+            right: -70px;
+            bottom: 10%;
+            animation-delay: 2s;
+            background: rgba(56, 202, 142, 0.18);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-24px) scale(1.06); }
+        }
+
+        header {
+            text-align: center;
+            padding: 42px 20px 20px;
+            animation: fadeDown 0.8s ease both;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: clamp(2rem, 5vw, 3.4rem);
+            letter-spacing: -1px;
+        }
+
+        header p {
+            max-width: 720px;
+            margin: 12px auto 0;
+            color: #4b5870;
+            line-height: 1.6;
+        }
+
+        main {
+            width: min(1100px, 92%);
+            margin: 24px auto 60px;
+            display: grid;
+            gap: 24px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.86);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            border-radius: 24px;
+            padding: 26px;
+            box-shadow: 0 18px 45px rgba(52, 82, 130, 0.13);
+            backdrop-filter: blur(12px);
+            animation: rise 0.7s ease both;
+        }
+
+        .card:nth-child(2) { animation-delay: 0.08s; }
+        .card:nth-child(3) { animation-delay: 0.16s; }
+        .card:nth-child(4) { animation-delay: 0.24s; }
+
+        @keyframes rise {
+            from { opacity: 0; transform: translateY(25px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #10224a;
+        }
+
+        .tag {
+            display: inline-block;
+            margin-bottom: 12px;
+            padding: 7px 12px;
+            border-radius: 999px;
+            background: #eef4ff;
+            color: #3156a6;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        form {
+            display: grid;
+            gap: 18px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 18px;
+        }
+
+        label {
+            font-weight: bold;
+            color: #26344d;
+        }
+
+        input, select {
+            width: 100%;
+            margin-top: 8px;
+            padding: 12px 14px;
+            border: 1px solid #c9d5eb;
+            border-radius: 14px;
+            font-size: 1rem;
+            background: #ffffff;
+            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #5a86ff;
+            box-shadow: 0 0 0 4px rgba(90, 134, 255, 0.16);
+            transform: translateY(-1px);
+        }
+
+        select[multiple] {
+            min-height: 160px;
+        }
+
+        .radio-row {
+            display: flex;
+            gap: 16px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .radio-row label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border: 1px solid #d3ddef;
+            border-radius: 14px;
+            background: #f9fbff;
+            cursor: pointer;
+            transition: transform 0.18s ease, background 0.18s ease;
+        }
+
+        .radio-row label:hover {
+            transform: translateY(-2px);
+            background: #eef4ff;
+        }
+
+        .radio-row input {
+            width: auto;
+            margin: 0;
+        }
+
+        input[type="submit"] {
+            border: none;
+            cursor: pointer;
+            color: white;
+            background: linear-gradient(135deg, #4169e1, #20b87a);
+            font-weight: bold;
+            letter-spacing: 0.2px;
+            box-shadow: 0 10px 25px rgba(65, 105, 225, 0.28);
+        }
+
+        input[type="submit"]:hover {
+            animation: pulse 0.7s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+
+        .result {
+            border-left: 6px solid #20b87a;
+            background: #f1fff8;
+        }
+
+        .error {
+            border-left: 6px solid #e34545;
+            background: #fff4f4;
+        }
+
+        pre {
+            white-space: pre-wrap;
+            word-break: break-word;
+            background: #101727;
+            color: #d8e6ff;
+            padding: 18px;
+            border-radius: 16px;
+            overflow: auto;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 18px;
+        }
+
+        .small-note {
+            color: #657087;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        hr {
+            width: 100%;
+            border: none;
+            border-top: 1px solid #d8e2f1;
+        }
+    </style>
+</head>
+<body>
+    <div class="bubble one"></div>
+    <div class="bubble two"></div>
+
+    <header>
+        <h1>CW3 Complete Exercises</h1>
+        <p>The PHP code is organized in sequential order from Exercise 1 through Exercise 5, with comments above each exercise section.</p>
+    </header>
+
+    <main>
+        <section class="card">
+            <!-- Exercise 1: Debugging Challenge - HTML Multi-Select Fix
+                 The select name is options[] so PHP receives every selected value.-->
+            <span class="tag">Exercise 1</span>
+            <h2>Debugging Challenge: Multi-Select Fix</h2>
+            <p class="small-note">Hold Ctrl or Command to select multiple options. The field name uses <strong>options[]</strong>, so PHP receives an array.</p>
+
+            <form method="post" action="">
+                <div class="form-grid">
+                    <label>Your Name
+                        <input name="visitor_name" type="text" value="<?= clean($visitor_name) ?>">
+                    </label>
+
+                    <label>Password
+                        <input name="password" type="password" value="<?= clean($password) ?>">
+                    </label>
+                </div>
+
+                <label>Optional Features
+                    <select name="options[]" size="6" multiple>
+                        <?php foreach ($features as $feature): ?>
+                            <option <?= in_array($feature, $options, true) ? 'selected' : '' ?>><?= clean($feature) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+
+                <hr>
+
+                <!-- Exercise 2: Create the Form - HTML Buy-a-Grade Form
+                     This form uses the required names expected by PHP.-->
+                <span class="tag">Exercise 2</span>
+                <h2>Buy-a-Grade Form</h2>
+
+                <div class="form-grid">
+                    <label>Name
+                        <input type="text" name="name" value="<?= clean($name) ?>">
+                    </label>
+
+                    <label>Section
+                        <select name="section">
+                            <option value="">(Select a section)</option>
+                            <?php foreach ($sections as $sec): ?>
+                                <option <?= $section === $sec ? 'selected' : '' ?>><?= clean($sec) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+
+                    <label>Credit Card Number
+                        <input type="text" name="cardnumber" value="<?= clean($cardnumber) ?>">
+                    </label>
+                </div>
+
+                <div>
+                    <strong>Credit Card Type</strong>
+                    <div class="radio-row">
+                        <label><input type="radio" name="cardtype" value="visa" <?= $cardtype === 'visa' ? 'checked' : '' ?>> Visa</label>
+                        <label><input type="radio" name="cardtype" value="mastercard" <?= $cardtype === 'mastercard' ? 'checked' : '' ?>> MasterCard</label>
+                    </div>
+                </div>
+
+                <input type="submit" value="I am a giant sucker.">
+            </form>
+        </section>
+
+        <?php if ($submitted): ?>
+            <?php if (!empty($errors)): ?>
+                <section class="card error">
+                    <span class="tag">Exercise 5</span>
+                    <h2>Sorry</h2>
+                    <p><?= clean($errors[0]) ?> <a href="<?= clean($_SERVER['PHP_SELF']) ?>">Try again?</a></p>
+                </section>
+            <?php else: ?>
+                <?php
+                    // Exercise 3 output is shown after a successful form submit.
+                    showSubmittedData($visitor_name, $options, $name, $section, $cardnumber, $cardtype);
+                ?>
+
+                <!-- Exercise 4: Save Form Data - HTML Display of Saved Records
+                     This shows everything currently stored in suckers.html.-->
+                <section class="card result">
+                    <span class="tag">Exercise 4</span>
+                    <h2>The Current Database Contains</h2>
+                    <p class="small-note">Each successful submission is saved as Name;Section;CardNumber;CardType.</p>
+                    <pre><?= clean($databaseContents) ?></pre>
+                </section>
+            <?php endif; ?>
+        <?php endif; ?>
+    </main>
+</body>
+</html>
